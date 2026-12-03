@@ -21,6 +21,7 @@
     --mode-global: #0d7068;
     --mode-iface: #6d3fc0;
     --mode-line: #a8520a;
+    --mode-sub: #b4234a;
 
     --note-bg: #e8f3f1;
     --note-edge: #0d7068;
@@ -46,6 +47,7 @@
         --mode-global: #4fc4b8;
         --mode-iface: #b394f2;
         --mode-line: #f0a35e;
+        --mode-sub: #f08aa5;
 
         --note-bg: #12302f;
         --note-edge: #4fc4b8;
@@ -271,6 +273,7 @@ code.prompt {
 .terminal .p-global { color: #5fd0c4; }
 .terminal .p-iface  { color: #c3a8f7; }
 .terminal .p-line   { color: #f4ae6c; }
+.terminal .p-sub    { color: #f58aa8; }
 .terminal .c        { color: var(--terminal-dim); font-style: italic; }
 .terminal .arg      { color: #ffd479; }
 
@@ -374,16 +377,13 @@ table.ref tbody tr:nth-child(even) {
     background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
-table.ref td:first-child {
-    white-space: nowrap;
-}
-
-table.ref td:last-child {
+table.ref td code {
     white-space: nowrap;
 }
 
 .tag {
     display: inline-block;
+    white-space: nowrap;
     padding: 0.05em 0.55em;
     border-radius: 999px;
     border: 1.5px solid var(--mode-color);
@@ -397,6 +397,7 @@ table.ref td:last-child {
 .tag--global { --mode-color: var(--mode-global); }
 .tag--iface  { --mode-color: var(--mode-iface); }
 .tag--line   { --mode-color: var(--mode-line); }
+.tag--sub    { --mode-color: var(--mode-sub); }
 .tag--any    { --mode-color: var(--ink-soft); }
 
 /* ---------- Self-check questions ---------- */
@@ -468,6 +469,7 @@ table.ref td:last-child {
     .terminal .p-global,
     .terminal .p-iface,
     .terminal .p-line,
+    .terminal .p-sub,
     .terminal .arg {
         color: #000;
         font-weight: 700;
@@ -624,4 +626,17 @@ table.ref td:last-child {
     .terminal-wrap .terminal {
         padding-right: 1.1rem;
     }
+}
+
+/* ---------- Keyboard keys ---------- */
+
+kbd {
+    display: inline-block;
+    padding: 0.05em 0.45em;
+    border: 1px solid var(--ink-soft);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.4;
 }

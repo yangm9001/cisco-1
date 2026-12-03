@@ -32,7 +32,7 @@
     // Strip the prompts so you copy what you would actually type.
     function commandsFrom(pre) {
         const clone = pre.cloneNode(true);
-        $$(".p-user, .p-priv, .p-global, .p-iface, .p-line", clone).forEach(el => el.remove());
+        $$(".p-user, .p-priv, .p-global, .p-iface, .p-line, .p-sub", clone).forEach(el => el.remove());
         return clone.textContent
             .split("\n")
             .map(line => line.trim())

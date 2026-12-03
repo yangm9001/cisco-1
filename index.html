@@ -3,76 +3,92 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cisco IOS Basic Setup: Study Guide</title>
+    <title>Cisco IOS Study Guide: Switches and Routers</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
 
     <header class="guide-header">
-        <h1>Cisco IOS Basic Setup</h1>
-        <p>Study guide: command modes, passwords, banners, IP addressing, and the commands you will use most.</p>
+        <h1>Cisco IOS Study Guide</h1>
+        <p>Switches and routers in one place: modes, setup, security, VLANs, routing, verification, troubleshooting, and a full lab.</p>
     </header>
 
     <nav class="toc" aria-label="Contents">
         <h2>Contents</h2>
         <ol>
-            <li><a href="#modes">Command modes</a></li>
-            <li><a href="#passwords">Configure passwords</a></li>
-            <li><a href="#encrypt">Encrypt passwords</a></li>
-            <li><a href="#banner">Banner messages</a></li>
-            <li><a href="#ip">Configure an IP address</a></li>
-            <li><a href="#reference">Command reference</a></li>
+            <li><a href="#modes">Command modes and navigation</a></li>
+            <li><a href="#switch">Switch setup</a></li>
+            <li><a href="#router">Router setup and interfaces</a></li>
+            <li><a href="#security">Passwords, SSH, and hardening</a></li>
+            <li><a href="#vlans">VLANs, trunks, and inter-VLAN routing</a></li>
+            <li><a href="#portsec">Port security</a></li>
+            <li><a href="#routing">Static and dynamic routing</a></li>
+            <li><a href="#services">DHCP and NAT</a></li>
+            <li><a href="#verify">Verify with show commands</a></li>
+            <li><a href="#troubleshoot">Troubleshooting</a></li>
+            <li><a href="#undo">Undo, save, back up, and reset</a></li>
+            <li><a href="#full">Full lab: S1 and R1</a></li>
+            <li><a href="#quickref">Quick reference</a></li>
             <li><a href="#quiz">Check yourself</a></li>
         </ol>
     </nav>
 
-    <!-- ========== COMMAND MODES ========== -->
+    <!-- ========== MODES ========== -->
     <section class="topic" id="modes">
-        <h2>Command modes</h2>
-        <p class="goal"><strong>Goal:</strong> know which mode you are in from the prompt, and how to move between modes. Each mode has its own color in this guide, and each one sits deeper than the one before.</p>
+        <h2>Command modes and navigation</h2>
+        <p class="goal"><strong>Goal:</strong> know which mode you are in from the prompt, and how to move between modes. Colors in this guide always mean the same mode.</p>
 
         <ol class="ladder">
             <li class="mode mode--user">
-                <h3>User EXEC mode <code class="prompt">Switch&gt;</code></h3>
+                <h3>User EXEC <code class="prompt">Switch&gt;</code></h3>
                 <ul>
-                    <li>Default mode when you connect to a Cisco device</li>
-                    <li>Limited set of commands available</li>
+                    <li>Default mode when you connect. Limited commands.</li>
                 </ul>
             </li>
-
             <li class="mode mode--priv">
-                <h3>Privileged EXEC mode <code class="prompt">Switch#</code></h3>
-                <p class="how">Enter with <code>enable</code> from User EXEC mode.</p>
+                <h3>Privileged EXEC <code class="prompt">Switch#</code></h3>
+                <p class="how">Enter with <code>enable</code>.</p>
                 <ul>
-                    <li>Access to advanced commands and configuration options</li>
+                    <li>All show commands, plus access to configuration</li>
                 </ul>
             </li>
-
             <li class="mode mode--global">
-                <h3>Global configuration mode <code class="prompt">Switch(config)#</code></h3>
-                <p class="how">Enter with <code>configure terminal</code> from Privileged EXEC mode.</p>
+                <h3>Global configuration <code class="prompt">Switch(config)#</code></h3>
+                <p class="how">Enter with <code>configure terminal</code>.</p>
                 <ul>
-                    <li>Configure the device's overall settings and parameters</li>
+                    <li>Device-wide settings: hostname, passwords, banners, routes</li>
                 </ul>
             </li>
-
             <li class="mode mode--iface">
-                <h3>Interface configuration mode <code class="prompt">Switch(config-if)#</code></h3>
-                <p class="how">Enter with <code>interface</code> plus the interface identifier, from Global configuration mode.</p>
+                <h3>Interface configuration <code class="prompt">Switch(config-if)#</code></h3>
+                <p class="how">Enter with <code>interface</code> plus the interface name, from global configuration.</p>
                 <ul>
-                    <li>Configure a specific interface on the device</li>
+                    <li>Settings for one interface or port</li>
                 </ul>
             </li>
-
             <li class="mode mode--line">
-                <h3>Line configuration mode <code class="prompt">Switch(config-line)#</code></h3>
-                <p class="how">Enter with <code>line</code> plus the line identifier, from Global configuration mode.</p>
+                <h3>Line configuration <code class="prompt">Switch(config-line)#</code></h3>
+                <p class="how">Enter with <code>line console 0</code> or <code>line vty 0 15</code>, from global configuration.</p>
                 <ul>
-                    <li>Configure a specific line, such as the console or VTY lines</li>
+                    <li>Settings for console and remote-access lines</li>
                 </ul>
             </li>
         </ol>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Other submodes you will meet</caption>
+                <thead><tr><th>Prompt</th><th>Enter with</th><th>Mode</th></tr></thead>
+                <tbody>
+                    <tr><td><code>S1(config-if-range)#</code></td><td><code>interface range fa0/6 - 10</code></td><td><span class="tag tag--iface">Interface</span></td></tr>
+                    <tr><td><code>R1(config-subif)#</code></td><td><code>interface g0/0/1.10</code></td><td><span class="tag tag--iface">Subinterface</span></td></tr>
+                    <tr><td><code>S1(config-vlan)#</code></td><td><code>vlan 10</code></td><td><span class="tag tag--sub">VLAN</span></td></tr>
+                    <tr><td><code>R1(config-router)#</code></td><td><code>router ospf 1</code></td><td><span class="tag tag--sub">Routing protocol</span></td></tr>
+                    <tr><td><code>R1(dhcp-config)#</code></td><td><code>ip dhcp pool LAN10</code></td><td><span class="tag tag--sub">DHCP pool</span></td></tr>
+                </tbody>
+            </table>
+        </div>
 
         <h3>Moving through the modes</h3>
 <pre class="terminal"><span class="p-user">Switch&gt;</span> enable
@@ -86,145 +102,716 @@
 
         <div class="note">
             <strong>Remember</strong>
-            <p><code>exit</code> goes back one level. <code>end</code> (or Ctrl+Z) jumps straight back to Privileged EXEC mode.</p>
+            <p><code>exit</code> goes back one level. <code>end</code> (or <kbd>Ctrl</kbd>+<kbd>Z</kbd>) jumps straight to Privileged EXEC. <code>logout</code> ends your session.</p>
+        </div>
+
+        <h3>Getting help and typing faster</h3>
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>IOS shortcuts</caption>
+                <thead><tr><th>Do this</th><th>Result</th></tr></thead>
+                <tbody>
+                    <tr><td><code>?</code></td><td>List the commands available in the current mode</td></tr>
+                    <tr><td><code>show ?</code></td><td>List the options that can follow <code>show</code></td></tr>
+                    <tr><td><code>sh?</code></td><td>List commands that start with <code>sh</code> (no space before the <code>?</code>)</td></tr>
+                    <tr><td><kbd>Tab</kbd></td><td>Complete a partly typed command</td></tr>
+                    <tr><td><kbd>&uarr;</kbd> or <kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Bring back the previous command</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Jump to the start / end of the line</td></tr>
+                    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>6</kbd></td><td>Stop a running ping or traceroute</td></tr>
+                    <tr><td>Abbreviations</td><td><code>en</code>, <code>conf t</code>, <code>int g0/0</code>, <code>sh run</code> all work if they are unambiguous</td></tr>
+                    <tr><td><code>do</code> <em>command</em></td><td>Run a Privileged EXEC command from a config mode, such as <code>do show run</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Common IOS error messages</caption>
+                <thead><tr><th>Message</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>% Incomplete command.</code></td><td>You left something off. Retype it with <code>?</code> to see what is missing.</td></tr>
+                    <tr><td><code>% Invalid input detected at '^' marker.</code></td><td>Typo, or the command is not valid in this mode. The caret shows where.</td></tr>
+                    <tr><td><code>% Ambiguous command:</code></td><td>Your abbreviation matches more than one command. Type more letters.</td></tr>
+                </tbody>
+            </table>
         </div>
     </section>
 
-    <!-- ========== PASSWORDS ========== -->
-    <section class="topic" id="passwords">
-        <h2>Configure passwords</h2>
-        <p class="goal"><strong>Goal:</strong> protect Privileged EXEC mode and the console and remote-access lines.</p>
+    <!-- ========== SWITCH ========== -->
+    <section class="topic" id="switch">
+        <h2>Switch setup</h2>
+        <p class="goal"><strong>Goal:</strong> a switch forwards traffic with no configuration, but you configure it so you can manage it. Give it a name, protect it, and give it a management address.</p>
+
+<pre class="terminal"><span class="p-user">Switch&gt;</span> enable
+<span class="p-priv">Switch#</span> configure terminal
+<span class="p-global">Switch(config)#</span> hostname <span class="arg">S1</span>
+<span class="p-global">S1(config)#</span> no ip domain-lookup
+<span class="p-global">S1(config)#</span> enable secret <span class="arg">Class123</span>
+<span class="p-global">S1(config)#</span> service password-encryption
+<span class="p-global">S1(config)#</span> banner motd #<span class="arg">Authorized access only</span>#
+<span class="p-global">S1(config)#</span> line console 0
+<span class="p-line">S1(config-line)#</span> password <span class="arg">Cisco123</span>
+<span class="p-line">S1(config-line)#</span> login
+<span class="p-line">S1(config-line)#</span> logging synchronous
+<span class="p-line">S1(config-line)#</span> exit
+<span class="p-global">S1(config)#</span> line vty 0 15
+<span class="p-line">S1(config-line)#</span> password <span class="arg">Cisco123</span>
+<span class="p-line">S1(config-line)#</span> login
+<span class="p-line">S1(config-line)#</span> exit</pre>
+
+        <p class="terminal-label">Management address (the switch's own IP, on VLAN 1)</p>
+<pre class="terminal"><span class="p-global">S1(config)#</span> interface vlan 1
+<span class="p-iface">S1(config-if)#</span> ip address <span class="arg">192.168.1.2 255.255.255.0</span>
+<span class="p-iface">S1(config-if)#</span> no shutdown
+<span class="p-iface">S1(config-if)#</span> exit
+<span class="p-global">S1(config)#</span> ip default-gateway <span class="arg">192.168.1.1</span>
+<span class="p-global">S1(config)#</span> end
+<span class="p-priv">S1#</span> copy running-config startup-config</pre>
 
         <dl class="cmd-list">
-            <dt><code>enable password</code> <em>&lt;password&gt;</em></dt>
-            <dd>Sets the password for Privileged EXEC mode</dd>
-            <dd>Stored as plain text unless <code>service password-encryption</code> is on</dd>
-
-            <dt><code>enable secret</code> <em>&lt;password&gt;</em></dt>
-            <dd>Sets the password for Privileged EXEC mode, stored as a hash (more secure)</dd>
-            <dd>If both are set, <code>enable secret</code> is the one that is used</dd>
+            <dt><code>interface vlan 1</code></dt>
+            <dd>A virtual interface (SVI) that gives the switch an IP address. Without one, you can only manage it from the console.</dd>
+            <dt><code>ip default-gateway</code></dt>
+            <dd>Lets the switch reach other networks, for example so you can manage it from another subnet.</dd>
+            <dt><code>logging synchronous</code></dt>
+            <dd>Stops system messages from interrupting what you are typing.</dd>
         </dl>
-
-        <p class="terminal-label">Privileged EXEC password</p>
-<pre class="terminal"><span class="p-global">Switch(config)#</span> enable password <span class="arg">mypassword</span>
-<span class="p-global">Switch(config)#</span> enable secret <span class="arg">mysecretpassword</span></pre>
-
-        <p class="terminal-label">Console line password</p>
-<pre class="terminal"><span class="p-global">S1(config)#</span> line console 0
-<span class="p-line">S1(config-line)#</span> password <span class="arg">&lt;password&gt;</span>
-<span class="p-line">S1(config-line)#</span> login</pre>
-
-        <p class="terminal-label">Remote (VTY) lines, same pattern</p>
-<pre class="terminal"><span class="p-global">S1(config)#</span> line vty 0 15
-<span class="p-line">S1(config-line)#</span> password <span class="arg">&lt;password&gt;</span>
-<span class="p-line">S1(config-line)#</span> login</pre>
 
         <div class="warn">
             <strong>Easy to forget</strong>
-            <p>A line password does nothing until you also enter <code>login</code>, which tells the line to ask for it.</p>
+            <p>A line password does nothing until you also enter <code>login</code>. The passwords here are examples, so choose your own.</p>
         </div>
     </section>
 
-    <!-- ========== ENCRYPT ========== -->
-    <section class="topic" id="encrypt">
-        <h2>Encrypt passwords</h2>
+    <!-- ========== ROUTER ========== -->
+    <section class="topic" id="router">
+        <h2>Router setup and interfaces</h2>
+        <p class="goal"><strong>Goal:</strong> router interfaces are shut down and have no address by default. Name the router, then configure each interface and turn it on.</p>
 
-        <dl class="cmd-list">
-            <dt><code>service password-encryption</code></dt>
-            <dd>Scrambles all plain-text passwords in the configuration file</dd>
-        </dl>
+<pre class="terminal"><span class="p-user">Router&gt;</span> enable
+<span class="p-priv">Router#</span> configure terminal
+<span class="p-global">Router(config)#</span> hostname <span class="arg">R1</span>
+<span class="p-global">R1(config)#</span> no ip domain-lookup
+<span class="p-global">R1(config)#</span> enable secret <span class="arg">Class123</span>
+<span class="p-global">R1(config)#</span> service password-encryption</pre>
 
-<pre class="terminal"><span class="p-global">Switch(config)#</span> service password-encryption</pre>
+        <p class="terminal-label">LAN interface with a description</p>
+<pre class="terminal"><span class="p-global">R1(config)#</span> interface GigabitEthernet0/0/0
+<span class="p-iface">R1(config-if)#</span> description <span class="arg">LAN 192.168.10.0/24</span>
+<span class="p-iface">R1(config-if)#</span> ip address <span class="arg">192.168.10.1 255.255.255.0</span>
+<span class="p-iface">R1(config-if)#</span> no shutdown</pre>
+
+        <p class="terminal-label">Serial link (the DCE end sets the clock)</p>
+<pre class="terminal"><span class="p-global">R1(config)#</span> interface Serial0/1/0
+<span class="p-iface">R1(config-if)#</span> description <span class="arg">Link to R2</span>
+<span class="p-iface">R1(config-if)#</span> ip address <span class="arg">10.0.0.1 255.255.255.252</span>
+<span class="p-iface">R1(config-if)#</span> clock rate <span class="arg">128000</span>
+<span class="p-iface">R1(config-if)#</span> no shutdown</pre>
+
+        <p class="terminal-label">Loopback and IPv6</p>
+<pre class="terminal"><span class="p-global">R1(config)#</span> interface loopback 0
+<span class="p-iface">R1(config-if)#</span> ip address <span class="arg">1.1.1.1 255.255.255.255</span>
+<span class="p-iface">R1(config-if)#</span> exit
+<span class="p-global">R1(config)#</span> ipv6 unicast-routing
+<span class="p-global">R1(config)#</span> interface GigabitEthernet0/0/0
+<span class="p-iface">R1(config-if)#</span> ipv6 address <span class="arg">2001:db8:acad:1::1/64</span></pre>
 
         <div class="note">
             <strong>Remember</strong>
-            <p>This encryption is weak. It only keeps someone from reading a password over your shoulder. <code>enable secret</code> is the stronger protection.</p>
+            <p><code>description</code> is only a label for people, but it saves time when troubleshooting. View all of them with <code>show interfaces description</code>.</p>
+        </div>
+        <div class="warn">
+            <strong>Easy to forget</strong>
+            <p><code>clock rate</code> goes only on the DCE end of a serial cable (check with <code>show controllers serial 0/1/0</code>). Interface names vary by model, so list yours with <code>show ip interface brief</code>.</p>
         </div>
     </section>
 
-    <!-- ========== BANNER ========== -->
-    <section class="topic" id="banner">
-        <h2>Banner messages</h2>
+    <!-- ========== SECURITY ========== -->
+    <section class="topic" id="security">
+        <h2>Passwords, SSH, and hardening</h2>
+        <p class="goal"><strong>Goal:</strong> protect privileged mode, protect every way in, and use encrypted remote access.</p>
 
-        <dl class="cmd-list">
-            <dt><code>banner motd</code> <em>#message#</em></dt>
-            <dd>Displays a message of the day when someone connects</dd>
-            <dd>The <code>#</code> is a delimiter. It marks where the message starts and ends, so the message itself cannot contain that character.</dd>
-        </dl>
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Password commands</caption>
+                <thead><tr><th>Command</th><th>What it does</th><th>Mode</th></tr></thead>
+                <tbody>
+                    <tr><td><code>enable password</code> <em>pw</em></td><td>Privileged EXEC password, stored as plain text</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>enable secret</code> <em>pw</em></td><td>Privileged EXEC password, stored as a hash. Used if both are set.</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>password</code> <em>pw</em> + <code>login</code></td><td>Password on a console or VTY line, and make the line ask for it</td><td><span class="tag tag--line">Line</span></td></tr>
+                    <tr><td><code>service password-encryption</code></td><td>Scrambles plain-text passwords in the config (weak protection, it only stops shoulder surfing)</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>security passwords min-length 10</code></td><td>Reject new passwords shorter than 10 characters</td><td><span class="tag tag--global">Global</span></td></tr>
+                </tbody>
+            </table>
+        </div>
 
-<pre class="terminal"><span class="p-global">Switch(config)#</span> banner motd #<span class="arg">Authorized access only</span>#</pre>
-    </section>
-
-    <!-- ========== IP ADDRESS ========== -->
-    <section class="topic" id="ip">
-        <h2>Configure an IP address</h2>
-        <p class="goal"><strong>Goal:</strong> give the switch an address so you can manage it remotely, using the management VLAN interface.</p>
-
-<pre class="terminal"><span class="p-global">SW1(config)#</span> interface vlan 1
-<span class="p-iface">SW1(config-if)#</span> ip address <span class="arg">192.168.1.1 255.255.255.0</span>
-<span class="p-iface">SW1(config-if)#</span> no shutdown</pre>
-
+        <h3>Enable SSH instead of Telnet</h3>
+<pre class="terminal"><span class="p-global">R1(config)#</span> ip domain-name <span class="arg">example.com</span>
+<span class="p-global">R1(config)#</span> crypto key generate rsa modulus <span class="arg">2048</span>
+<span class="p-global">R1(config)#</span> username <span class="arg">admin</span> secret <span class="arg">StrongPass1</span>
+<span class="p-global">R1(config)#</span> ip ssh version 2
+<span class="p-global">R1(config)#</span> line vty 0 4
+<span class="p-line">R1(config-line)#</span> transport input ssh
+<span class="p-line">R1(config-line)#</span> login local</pre>
         <ol>
-            <li>Enter the interface: <code>interface vlan 1</code></li>
-            <li>Set the address and subnet mask: <code>ip address</code></li>
-            <li>Turn the interface on: <code>no shutdown</code></li>
+            <li>Set a hostname other than the default, and a domain name. Both are required to make keys.</li>
+            <li>Generate the RSA keys.</li>
+            <li>Create a local user.</li>
+            <li>On the VTY lines, allow only SSH and check the local user list with <code>login local</code>.</li>
         </ol>
+        <p>Verify with <code>show ip ssh</code>. Connect from a PC with <code>ssh -l admin 192.168.1.2</code>.</p>
+
+        <h3>Extra hardening</h3>
+<pre class="terminal"><span class="p-global">R1(config)#</span> login block-for <span class="arg">120</span> attempts <span class="arg">3</span> within <span class="arg">60</span>
+<span class="p-global">R1(config)#</span> line vty 0 4
+<span class="p-line">R1(config-line)#</span> exec-timeout <span class="arg">5 0</span>
+<span class="p-line">R1(config-line)#</span> exit
+<span class="p-global">R1(config)#</span> banner motd #<span class="arg">Authorized access only</span>#</pre>
+        <ul>
+            <li><code>login block-for 120 attempts 3 within 60</code> blocks logins for 120 seconds after 3 failures within 60 seconds</li>
+            <li><code>exec-timeout 5 0</code> logs out an idle session after 5 minutes 0 seconds</li>
+            <li>The <code>#</code> in a banner is a delimiter, so the message cannot contain that character</li>
+        </ul>
     </section>
 
-    <!-- ========== REFERENCE ========== -->
-    <section class="topic" id="reference">
-        <h2>Command reference</h2>
-        <p class="goal"><strong>Goal:</strong> the quick-lookup list. The tag shows the mode you type each command in.</p>
+    <!-- ========== VLANS ========== -->
+    <section class="topic" id="vlans">
+        <h2>VLANs, trunks, and inter-VLAN routing</h2>
+        <p class="goal"><strong>Goal:</strong> split one switch into separate networks, carry them over one link, and let a router move traffic between them.</p>
 
-        <div class="table-wrap">
-            <table class="ref">
-                <caption>Navigation and sessions</caption>
-                <thead><tr><th>Command</th><th>What it does</th><th>Mode</th></tr></thead>
-                <tbody>
-                    <tr><td><code>enable</code> or <code>en</code></td><td>Enter Privileged EXEC mode</td><td><span class="tag tag--user">User EXEC</span></td></tr>
-                    <tr><td><code>disable</code></td><td>Return to User EXEC mode</td><td><span class="tag tag--priv">Privileged</span></td></tr>
-                    <tr><td><code>configure terminal</code> or <code>config t</code></td><td>Enter Global configuration mode</td><td><span class="tag tag--priv">Privileged</span></td></tr>
-                    <tr><td><code>exit</code></td><td>Go back one mode level</td><td><span class="tag tag--any">Any</span></td></tr>
-                    <tr><td><code>end</code></td><td>Jump back to Privileged EXEC mode</td><td><span class="tag tag--any">Any config mode</span></td></tr>
-                    <tr><td><code>logout</code></td><td>End the current session</td><td><span class="tag tag--user">User / Privileged</span></td></tr>
-                    <tr><td><code>reload</code></td><td>Restart the device</td><td><span class="tag tag--priv">Privileged</span></td></tr>
-                </tbody>
-            </table>
+        <h3>Create VLANs and assign ports</h3>
+<pre class="terminal"><span class="p-global">S1(config)#</span> vlan <span class="arg">10</span>
+<span class="p-sub">S1(config-vlan)#</span> name <span class="arg">Sales</span>
+<span class="p-sub">S1(config-vlan)#</span> exit
+<span class="p-global">S1(config)#</span> vlan <span class="arg">20</span>
+<span class="p-sub">S1(config-vlan)#</span> name <span class="arg">Staff</span>
+<span class="p-sub">S1(config-vlan)#</span> exit
+
+<span class="p-global">S1(config)#</span> interface FastEthernet0/6
+<span class="p-iface">S1(config-if)#</span> switchport mode access
+<span class="p-iface">S1(config-if)#</span> switchport access vlan <span class="arg">10</span>
+<span class="p-iface">S1(config-if)#</span> exit
+
+<span class="c">! Several ports at once</span>
+<span class="p-global">S1(config)#</span> interface range FastEthernet0/7 - 10
+<span class="p-iface">S1(config-if-range)#</span> switchport mode access
+<span class="p-iface">S1(config-if-range)#</span> switchport access vlan <span class="arg">20</span></pre>
+
+        <h3>Trunk between switches, or from a switch to a router</h3>
+<pre class="terminal"><span class="p-global">S1(config)#</span> interface GigabitEthernet0/1
+<span class="p-iface">S1(config-if)#</span> switchport mode trunk
+<span class="p-iface">S1(config-if)#</span> switchport trunk native vlan <span class="arg">99</span>
+<span class="p-iface">S1(config-if)#</span> switchport trunk allowed vlan <span class="arg">10,20,99</span></pre>
+
+        <div class="note">
+            <strong>Remember</strong>
+            <p>A trunk carries many VLANs on one link, with frames tagged by VLAN ID. Both ends must agree on the native VLAN. On some older switch models, enter <code>switchport trunk encapsulation dot1q</code> before <code>switchport mode trunk</code>.</p>
         </div>
 
-        <div class="table-wrap">
-            <table class="ref">
-                <caption>Show commands</caption>
-                <thead><tr><th>Command</th><th>What it does</th><th>Mode</th></tr></thead>
-                <tbody>
-                    <tr><td><code>show running-config</code> or <code>show run</code></td><td>Display the current configuration (in RAM)</td><td><span class="tag tag--priv">Privileged</span></td></tr>
-                    <tr><td><code>show startup-config</code> or <code>show start</code></td><td>Display the configuration loaded at startup (saved)</td><td><span class="tag tag--priv">Privileged</span></td></tr>
-                    <tr><td><code>show ip interface brief</code></td><td>Brief overview of interface IP addresses and status</td><td><span class="tag tag--priv">Privileged</span></td></tr>
-                    <tr><td><code>show arp</code></td><td>Display the ARP table</td><td><span class="tag tag--priv">Privileged</span></td></tr>
-                    <tr><td><code>show mac address-table</code></td><td>Display the MAC address table</td><td><span class="tag tag--priv">Privileged</span></td></tr>
-                </tbody>
-            </table>
-        </div>
+        <h3>Router-on-a-stick</h3>
+<pre class="terminal"><span class="p-global">R1(config)#</span> interface GigabitEthernet0/0/1
+<span class="p-iface">R1(config-if)#</span> no shutdown
+<span class="p-iface">R1(config-if)#</span> exit
 
-        <div class="table-wrap">
-            <table class="ref">
-                <caption>Configuration commands</caption>
-                <thead><tr><th>Command</th><th>What it does</th><th>Mode</th></tr></thead>
-                <tbody>
-                    <tr><td><code>copy running-config startup-config</code> or <code>copy run start</code></td><td>Save the current configuration so it survives a restart</td><td><span class="tag tag--priv">Privileged</span></td></tr>
-                    <tr><td><code>hostname NAME</code></td><td>Set the device's hostname</td><td><span class="tag tag--global">Global</span></td></tr>
-                    <tr><td><code>no ip domain-lookup</code></td><td>Stop the device from treating mistyped commands as DNS names</td><td><span class="tag tag--global">Global</span></td></tr>
-                    <tr><td><code>interface vlan 1</code></td><td>Enter configuration for VLAN 1</td><td><span class="tag tag--global">Global</span></td></tr>
-                    <tr><td><code>ip address 192.168.1.1 255.255.255.0</code></td><td>Set an interface's IP address and subnet mask</td><td><span class="tag tag--iface">Interface</span></td></tr>
-                    <tr><td><code>no shutdown</code></td><td>Activate an interface</td><td><span class="tag tag--iface">Interface</span></td></tr>
-                    <tr><td><code>shutdown</code></td><td>Deactivate an interface</td><td><span class="tag tag--iface">Interface</span></td></tr>
-                </tbody>
-            </table>
-        </div>
+<span class="p-global">R1(config)#</span> interface GigabitEthernet0/0/1.<span class="arg">10</span>
+<span class="p-iface">R1(config-subif)#</span> encapsulation dot1Q <span class="arg">10</span>
+<span class="p-iface">R1(config-subif)#</span> ip address <span class="arg">192.168.10.1 255.255.255.0</span>
+<span class="p-iface">R1(config-subif)#</span> exit
+
+<span class="p-global">R1(config)#</span> interface GigabitEthernet0/0/1.<span class="arg">20</span>
+<span class="p-iface">R1(config-subif)#</span> encapsulation dot1Q <span class="arg">20</span>
+<span class="p-iface">R1(config-subif)#</span> ip address <span class="arg">192.168.20.1 255.255.255.0</span></pre>
+        <ul>
+            <li>The physical interface gets no IP address, only <code>no shutdown</code></li>
+            <li>Set <code>encapsulation dot1Q</code> before the IP address on each subinterface</li>
+            <li>Each subinterface address is the default gateway for that VLAN</li>
+            <li>The switch port facing the router must be a trunk</li>
+        </ul>
+
+        <h3>Check it</h3>
+        <ul>
+            <li><code>show vlan brief</code> lists VLANs and which ports belong to each</li>
+            <li><code>show interfaces trunk</code> shows trunk ports, native VLAN, and allowed VLANs</li>
+            <li><code>show interfaces fa0/6 switchport</code> shows one port's mode and VLAN</li>
+        </ul>
 
         <div class="warn">
             <strong>Easy to forget</strong>
-            <p>Changes live in the running configuration only. If you do not run <code>copy running-config startup-config</code>, they are lost on reload.</p>
+            <p>If you delete a VLAN with <code>no vlan 10</code>, ports assigned to it stop working until you move them to another VLAN.</p>
+        </div>
+    </section>
+
+    <!-- ========== PORT SECURITY ========== -->
+    <section class="topic" id="portsec">
+        <h2>Port security</h2>
+        <p class="goal"><strong>Goal:</strong> limit which devices can use a switch port, and shut down ports you are not using.</p>
+
+<pre class="terminal"><span class="p-global">S1(config)#</span> interface FastEthernet0/6
+<span class="p-iface">S1(config-if)#</span> switchport mode access
+<span class="p-iface">S1(config-if)#</span> switchport port-security
+<span class="p-iface">S1(config-if)#</span> switchport port-security maximum <span class="arg">2</span>
+<span class="p-iface">S1(config-if)#</span> switchport port-security mac-address sticky
+<span class="p-iface">S1(config-if)#</span> switchport port-security violation <span class="arg">shutdown</span></pre>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Violation modes</caption>
+                <thead><tr><th>Mode</th><th>What happens on a violation</th></tr></thead>
+                <tbody>
+                    <tr><td><code>protect</code></td><td>Drops frames from unknown devices. No log message.</td></tr>
+                    <tr><td><code>restrict</code></td><td>Drops frames and logs a message.</td></tr>
+                    <tr><td><code>shutdown</code></td><td>Port goes err-disabled. This is the default.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <ul>
+            <li><code>sticky</code> learns the MAC addresses of connected devices and saves them in the running config</li>
+            <li>The port must already be an access port, or <code>switchport port-security</code> is rejected</li>
+            <li>Verify with <code>show port-security</code> and <code>show port-security interface fa0/6</code></li>
+        </ul>
+
+        <p class="terminal-label">Recover a port that went err-disabled</p>
+<pre class="terminal"><span class="p-global">S1(config)#</span> interface FastEthernet0/6
+<span class="p-iface">S1(config-if)#</span> shutdown
+<span class="p-iface">S1(config-if)#</span> no shutdown</pre>
+
+        <p class="terminal-label">Turn off unused ports</p>
+<pre class="terminal"><span class="p-global">S1(config)#</span> interface range FastEthernet0/11 - 24
+<span class="p-iface">S1(config-if-range)#</span> shutdown</pre>
+    </section>
+
+    <!-- ========== ROUTING ========== -->
+    <section class="topic" id="routing">
+        <h2>Static and dynamic routing</h2>
+        <p class="goal"><strong>Goal:</strong> tell a router how to reach networks it is not directly connected to.</p>
+
+        <h3>Static and default routes</h3>
+<pre class="terminal"><span class="c">! Network, mask, next-hop address</span>
+<span class="p-global">R1(config)#</span> ip route <span class="arg">192.168.20.0 255.255.255.0 10.0.0.2</span>
+
+<span class="c">! Same route using the exit interface</span>
+<span class="p-global">R1(config)#</span> ip route <span class="arg">192.168.20.0 255.255.255.0 Serial0/1/0</span>
+
+<span class="c">! Default route: used when nothing more specific matches</span>
+<span class="p-global">R1(config)#</span> ip route <span class="arg">0.0.0.0 0.0.0.0 10.0.0.2</span></pre>
+
+        <div class="note">
+            <strong>Remember</strong>
+            <p>Routes are not automatically two-way. The other router needs a route back to your network, or pings will fail.</p>
+        </div>
+
+        <h3>RIPv2</h3>
+<pre class="terminal"><span class="p-global">R1(config)#</span> router rip
+<span class="p-sub">R1(config-router)#</span> version 2
+<span class="p-sub">R1(config-router)#</span> no auto-summary
+<span class="p-sub">R1(config-router)#</span> network <span class="arg">192.168.10.0</span>
+<span class="p-sub">R1(config-router)#</span> network <span class="arg">10.0.0.0</span>
+<span class="p-sub">R1(config-router)#</span> passive-interface <span class="arg">GigabitEthernet0/0/0</span></pre>
+
+        <h3>OSPFv2 (single area)</h3>
+<pre class="terminal"><span class="p-global">R1(config)#</span> router ospf <span class="arg">1</span>
+<span class="p-sub">R1(config-router)#</span> router-id <span class="arg">1.1.1.1</span>
+<span class="p-sub">R1(config-router)#</span> network <span class="arg">192.168.10.0 0.0.0.255</span> area <span class="arg">0</span>
+<span class="p-sub">R1(config-router)#</span> network <span class="arg">10.0.0.0 0.0.0.3</span> area <span class="arg">0</span>
+<span class="p-sub">R1(config-router)#</span> passive-interface <span class="arg">GigabitEthernet0/0/0</span></pre>
+
+        <ul>
+            <li>RIP <code>network</code> uses the classful network address. OSPF <code>network</code> uses a <strong>wildcard mask</strong>, the inverse of the subnet mask (255.255.255.0 becomes 0.0.0.255).</li>
+            <li><code>passive-interface</code> stops updates going out a LAN with no other routers, while the network is still advertised</li>
+            <li>The OSPF process ID only matters on that router. Area 0 is the backbone.</li>
+            <li>Verify with <code>show ip protocols</code>, <code>show ip route</code>, and <code>show ip ospf neighbor</code></li>
+        </ul>
+
+        <div class="warn">
+            <strong>Easy to forget</strong>
+            <p>If an OSPF neighbor does not appear, check that both ends share a subnet and an area, and that neither interface is passive.</p>
+        </div>
+    </section>
+
+    <!-- ========== SERVICES ========== -->
+    <section class="topic" id="services">
+        <h2>DHCP and NAT</h2>
+
+        <h3>DHCP server on the router</h3>
+<pre class="terminal"><span class="c">! Keep the first addresses free for the router, servers, and printers</span>
+<span class="p-global">R1(config)#</span> ip dhcp excluded-address <span class="arg">192.168.10.1 192.168.10.9</span>
+<span class="p-global">R1(config)#</span> ip dhcp pool <span class="arg">LAN10</span>
+<span class="p-sub">R1(dhcp-config)#</span> network <span class="arg">192.168.10.0 255.255.255.0</span>
+<span class="p-sub">R1(dhcp-config)#</span> default-router <span class="arg">192.168.10.1</span>
+<span class="p-sub">R1(dhcp-config)#</span> dns-server <span class="arg">8.8.8.8</span></pre>
+        <ul>
+            <li>Verify with <code>show ip dhcp binding</code> and <code>show ip dhcp pool</code></li>
+            <li>If the DHCP server is on another network, put <code>ip helper-address</code> <em>server-address</em> on the router interface that faces the hosts</li>
+        </ul>
+
+        <h3>NAT with overload (PAT)</h3>
+<pre class="terminal"><span class="c">! 1. Which private addresses may be translated</span>
+<span class="p-global">R1(config)#</span> access-list <span class="arg">1</span> permit <span class="arg">192.168.10.0 0.0.0.255</span>
+
+<span class="c">! 2. Mark the inside (LAN) and outside (ISP) interfaces</span>
+<span class="p-global">R1(config)#</span> interface GigabitEthernet0/0/1
+<span class="p-iface">R1(config-if)#</span> ip nat inside
+<span class="p-iface">R1(config-if)#</span> exit
+<span class="p-global">R1(config)#</span> interface GigabitEthernet0/0/0
+<span class="p-iface">R1(config-if)#</span> ip nat outside
+<span class="p-iface">R1(config-if)#</span> exit
+
+<span class="c">! 3. Translate using the outside interface's address</span>
+<span class="p-global">R1(config)#</span> ip nat inside source list <span class="arg">1</span> interface <span class="arg">GigabitEthernet0/0/0</span> overload</pre>
+        <ul>
+            <li><code>overload</code> is what makes it PAT, so many hosts share one address by using different port numbers</li>
+            <li>Verify with <code>show ip nat translations</code> and <code>show ip nat statistics</code></li>
+        </ul>
+    </section>
+
+    <!-- ========== VERIFY ========== -->
+    <section class="topic" id="verify">
+        <h2>Verify with show commands</h2>
+        <p class="goal"><strong>Goal:</strong> check your work after every step. All of these run in Privileged EXEC mode.</p>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Which command answers which question</caption>
+                <thead><tr><th>Question</th><th>Command</th></tr></thead>
+                <tbody>
+                    <tr><td>What is configured right now?</td><td><code>show running-config</code> or <code>show run</code></td></tr>
+                    <tr><td>What will load after a restart?</td><td><code>show startup-config</code> or <code>show start</code></td></tr>
+                    <tr><td>Are my interfaces up, and what are their addresses?</td><td><code>show ip interface brief</code></td></tr>
+                    <tr><td>What do the interfaces say they connect to?</td><td><code>show interfaces description</code></td></tr>
+                    <tr><td>Detailed interface counters and errors?</td><td><code>show interfaces</code></td></tr>
+                    <tr><td>Switch port status, speed, duplex, and VLAN?</td><td><code>show interfaces status</code></td></tr>
+                    <tr><td>What is in the routing table?</td><td><code>show ip route</code></td></tr>
+                    <tr><td>Which routing protocols are running?</td><td><code>show ip protocols</code></td></tr>
+                    <tr><td>Which MAC addresses has the switch learned?</td><td><code>show mac address-table</code></td></tr>
+                    <tr><td>Which IP-to-MAC mappings has the router learned?</td><td><code>show ip arp</code></td></tr>
+                    <tr><td>Which VLANs exist and which ports are in them?</td><td><code>show vlan brief</code></td></tr>
+                    <tr><td>IOS version, model, and uptime?</td><td><code>show version</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Test connectivity</h3>
+<pre class="terminal"><span class="p-priv">R1#</span> ping <span class="arg">192.168.20.1</span>
+<span class="p-priv">R1#</span> traceroute <span class="arg">192.168.20.1</span></pre>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Reading ping output</caption>
+                <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>!</code></td><td>Reply received</td></tr>
+                    <tr><td><code>.</code></td><td>Timed out, no reply</td></tr>
+                    <tr><td><code>U</code></td><td>Destination unreachable (a router had no route)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p>The first ping on a new network may show <code>.</code> and then <code>!!!!</code>. The router was probably busy sending an ARP request to learn the destination's MAC address. On a Windows PC, use <code>ping</code>, <code>tracert</code>, and <code>arp -a</code>.</p>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Interface status in show ip interface brief</caption>
+                <thead><tr><th>Status / Protocol</th><th>Meaning</th><th>Likely fix</th></tr></thead>
+                <tbody>
+                    <tr><td>up / up</td><td>Working</td><td>None</td></tr>
+                    <tr><td>up / down</td><td>Layer 2 problem</td><td>Check encapsulation, clock rate, or the other end's settings</td></tr>
+                    <tr><td>down / down</td><td>Layer 1 problem</td><td>Check the cable and that the other end is powered and enabled</td></tr>
+                    <tr><td>administratively down / down</td><td>Interface was shut down</td><td>Enter <code>no shutdown</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Route codes in show ip route</caption>
+                <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+                <tbody>
+                    <tr><td><code>C</code></td><td>Directly connected network</td></tr>
+                    <tr><td><code>L</code></td><td>The router's own interface address (a /32)</td></tr>
+                    <tr><td><code>S</code></td><td>Static route</td></tr>
+                    <tr><td><code>S*</code></td><td>Static default route</td></tr>
+                    <tr><td><code>R</code></td><td>Learned through RIP</td></tr>
+                    <tr><td><code>O</code></td><td>Learned through OSPF</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ========== TROUBLESHOOT ========== -->
+    <section class="topic" id="troubleshoot">
+        <h2>Troubleshooting</h2>
+        <p class="goal"><strong>Goal:</strong> work from the bottom up, so you fix the simplest problem first.</p>
+
+        <ol>
+            <li><strong>Cable and port (Layer 1).</strong> Is the cable good and the other end powered on? <code>show ip interface brief</code> should not say <code>down / down</code>.</li>
+            <li><strong>Interface settings (Layer 2).</strong> Is it <code>up / up</code>? Check <code>no shutdown</code>, <code>clock rate</code>, trunk and native VLAN settings, and that access ports are in the right VLAN (<code>show vlan brief</code>).</li>
+            <li><strong>IP address and mask (Layer 3).</strong> Do both ends share a subnet? Check <code>show ip interface brief</code> and the PC's settings.</li>
+            <li><strong>Default gateway.</strong> Is the PC's gateway the router's interface address in that subnet? Switches need <code>ip default-gateway</code>.</li>
+            <li><strong>Routes.</strong> Does <code>show ip route</code> have a route to the destination, and does the far router have a route back?</li>
+            <li><strong>Services.</strong> If addresses are missing, check DHCP (<code>show ip dhcp binding</code>). If the internet fails but the LAN works, check NAT (<code>show ip nat translations</code>) and DNS.</li>
+        </ol>
+
+        <div class="note">
+            <strong>Remember</strong>
+            <p>Ping in widening circles: your own PC, its gateway, a device on another LAN, then something outside. The first one that fails tells you where to look.</p>
+        </div>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Common problems</caption>
+                <thead><tr><th>Symptom</th><th>Check first</th></tr></thead>
+                <tbody>
+                    <tr><td>Interface is administratively down</td><td><code>no shutdown</code></td></tr>
+                    <tr><td>Console password is not asked for</td><td>Missing <code>login</code> on the line</td></tr>
+                    <tr><td>Router will not generate SSH keys</td><td>Hostname still default, or no domain name</td></tr>
+                    <tr><td>Hosts in one VLAN cannot reach another</td><td>Trunk, subinterface <code>encapsulation dot1Q</code>, and gateway address</td></tr>
+                    <tr><td>Port went dead after plugging in a new PC</td><td>Port security violation, so the port is err-disabled</td></tr>
+                    <tr><td>OSPF neighbor missing</td><td>Same subnet, same area, interface not passive</td></tr>
+                    <tr><td>Typing a command wrong hangs the router</td><td>Add <code>no ip domain-lookup</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ========== UNDO ========== -->
+    <section class="topic" id="undo">
+        <h2>Undo, save, back up, and reset</h2>
+        <p class="goal"><strong>Goal:</strong> remove settings you no longer want, and make sure your work survives a restart.</p>
+
+        <h3>Undo a setting with <code>no</code></h3>
+        <p>Put <code>no</code> in front of almost any configuration command, in the same mode where you entered it.</p>
+<pre class="terminal"><span class="p-global">S1(config)#</span> interface vlan 1
+<span class="p-iface">S1(config-if)#</span> no ip address
+<span class="p-iface">S1(config-if)#</span> no description
+<span class="p-iface">S1(config-if)#</span> shutdown
+<span class="p-iface">S1(config-if)#</span> exit
+<span class="p-global">S1(config)#</span> no vlan <span class="arg">10</span>
+<span class="p-global">R1(config)#</span> no ip route <span class="arg">192.168.20.0 255.255.255.0 10.0.0.2</span>
+<span class="p-global">R1(config)#</span> no banner motd</pre>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Easy mix-up</caption>
+                <thead><tr><th>Command</th><th>Effect</th></tr></thead>
+                <tbody>
+                    <tr><td><code>shutdown</code></td><td>Turns the interface off</td></tr>
+                    <tr><td><code>no shutdown</code></td><td>Turns the interface on</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Save your work</h3>
+<pre class="terminal"><span class="p-priv">S1#</span> copy running-config startup-config
+<span class="c">! older shortcut that does the same thing</span>
+<span class="p-priv">S1#</span> write memory</pre>
+        <p>Changes live in the running configuration (RAM) and are lost on reload unless you save them to the startup configuration.</p>
+
+        <h3>Back up to a TFTP server</h3>
+<pre class="terminal"><span class="p-priv">R1#</span> copy running-config tftp:
+<span class="c">! IOS then asks for the server address and a file name</span></pre>
+
+        <h3>Erase everything and start over</h3>
+<pre class="terminal"><span class="p-priv">S1#</span> erase startup-config
+<span class="p-priv">S1#</span> delete flash:vlan.dat
+<span class="p-priv">S1#</span> reload</pre>
+        <ul>
+            <li><code>erase startup-config</code> wipes the saved configuration</li>
+            <li>On a switch, VLANs are stored in a separate file, so also run <code>delete flash:vlan.dat</code></li>
+            <li><code>reload</code> restarts the device. If it asks to save changes, answer <strong>no</strong> when resetting.</li>
+        </ul>
+    </section>
+
+    <!-- ========== FULL LAB ========== -->
+    <section class="topic" id="full">
+        <h2>Full lab: S1 and R1</h2>
+        <p class="goal"><strong>Goal:</strong> see everything together. Two VLANs of PCs plus a management VLAN on S1. R1 routes between them with router-on-a-stick, hands out DHCP addresses, and shares one public address through NAT.</p>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Addressing plan</caption>
+                <thead><tr><th>Network</th><th>VLAN</th><th>R1 gateway</th><th>Notes</th></tr></thead>
+                <tbody>
+                    <tr><td>192.168.10.0/24</td><td>10 (Sales)</td><td>192.168.10.1</td><td>DHCP, PC ports fa0/6</td></tr>
+                    <tr><td>192.168.20.0/24</td><td>20 (Staff)</td><td>192.168.20.1</td><td>DHCP, PC ports fa0/7</td></tr>
+                    <tr><td>192.168.99.0/24</td><td>99 (Management)</td><td>192.168.99.1</td><td>S1 is 192.168.99.2, native VLAN</td></tr>
+                    <tr><td>203.0.113.0/30</td><td>none</td><td>R1 is 203.0.113.2</td><td>Link to ISP at 203.0.113.1</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>S1 (switch)</h3>
+<pre class="terminal"><span class="c">! ----- Basics and access -----</span>
+hostname S1
+no ip domain-lookup
+enable secret Class123
+service password-encryption
+banner motd #Authorized access only#
+ip domain-name example.com
+username admin secret StrongPass1
+ip ssh version 2
+line console 0
+ password Cisco123
+ login
+ logging synchronous
+line vty 0 15
+ transport input ssh
+ login local
+
+<span class="c">! ----- VLANs -----</span>
+vlan 10
+ name Sales
+vlan 20
+ name Staff
+vlan 99
+ name Management
+
+<span class="c">! ----- Management address -----</span>
+interface vlan 99
+ ip address 192.168.99.2 255.255.255.0
+ no shutdown
+ip default-gateway 192.168.99.1
+
+<span class="c">! ----- Trunk to R1 -----</span>
+interface GigabitEthernet0/1
+ description Trunk to R1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,99
+
+<span class="c">! ----- PC ports with port security -----</span>
+interface FastEthernet0/6
+ description PC1 Sales
+ switchport mode access
+ switchport access vlan 10
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+interface FastEthernet0/7
+ description PC2 Staff
+ switchport mode access
+ switchport access vlan 20
+
+<span class="c">! ----- Turn off unused ports -----</span>
+interface range FastEthernet0/8 - 24
+ shutdown</pre>
+
+        <h3>R1 (router)</h3>
+<pre class="terminal"><span class="c">! ----- Basics and access -----</span>
+hostname R1
+no ip domain-lookup
+enable secret Class123
+service password-encryption
+banner motd #Authorized access only#
+ip domain-name example.com
+username admin secret StrongPass1
+ip ssh version 2
+line console 0
+ password Cisco123
+ login
+ logging synchronous
+line vty 0 4
+ transport input ssh
+ login local
+
+<span class="c">! ----- Router-on-a-stick -----</span>
+interface GigabitEthernet0/0/1
+ description Trunk to S1
+ no shutdown
+interface GigabitEthernet0/0/1.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+interface GigabitEthernet0/0/1.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+ ip nat inside
+interface GigabitEthernet0/0/1.99
+ encapsulation dot1Q 99 native
+ ip address 192.168.99.1 255.255.255.0
+
+<span class="c">! ----- Link to ISP -----</span>
+interface GigabitEthernet0/0/0
+ description Link to ISP
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ no shutdown
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+
+<span class="c">! ----- DHCP -----</span>
+ip dhcp excluded-address 192.168.10.1 192.168.10.9
+ip dhcp excluded-address 192.168.20.1 192.168.20.9
+ip dhcp pool SALES
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 8.8.8.8
+ip dhcp pool STAFF
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 8.8.8.8
+
+<span class="c">! ----- NAT (PAT) -----</span>
+access-list 1 permit 192.168.10.0 0.0.0.255
+access-list 1 permit 192.168.20.0 0.0.0.255
+ip nat inside source list 1 interface GigabitEthernet0/0/0 overload</pre>
+
+        <h3>Verify the lab</h3>
+        <ol>
+            <li><code>show vlan brief</code> and <code>show interfaces trunk</code> on S1</li>
+            <li><code>show ip interface brief</code> on R1, with everything <code>up / up</code></li>
+            <li>PCs receive addresses: <code>show ip dhcp binding</code> on R1</li>
+            <li>PC1 pings PC2, which proves router-on-a-stick works</li>
+            <li>PC pings 203.0.113.1, then <code>show ip nat translations</code></li>
+            <li>Save both devices with <code>copy running-config startup-config</code></li>
+        </ol>
+
+        <div class="note">
+            <strong>Remember</strong>
+            <p>This is how the config looks in <code>show running-config</code>, with indented lines belonging to the mode above them. When typing it in, you still enter each mode first. Addresses in the 203.0.113.0 range are reserved for examples and documentation.</p>
+        </div>
+    </section>
+
+    <!-- ========== QUICK REFERENCE ========== -->
+    <section class="topic" id="quickref">
+        <h2>Quick reference</h2>
+        <p class="goal"><strong>Goal:</strong> the cheat sheet. Print it, or use it for last-minute review.</p>
+
+        <div class="table-wrap">
+            <table class="ref">
+                <caption>Essential commands</caption>
+                <thead><tr><th>Command</th><th>What it does</th><th>Mode</th></tr></thead>
+                <tbody>
+                    <tr><td><code>enable</code></td><td>Enter Privileged EXEC</td><td><span class="tag tag--user">User EXEC</span></td></tr>
+                    <tr><td><code>configure terminal</code></td><td>Enter global configuration</td><td><span class="tag tag--priv">Privileged</span></td></tr>
+                    <tr><td><code>exit</code> / <code>end</code></td><td>Back one level / back to Privileged EXEC</td><td><span class="tag tag--any">Any</span></td></tr>
+                    <tr><td><code>hostname</code> <em>NAME</em></td><td>Name the device</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>enable secret</code> <em>pw</em></td><td>Hashed privileged password</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>service password-encryption</code></td><td>Scramble plain-text passwords</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>no ip domain-lookup</code></td><td>Stop DNS lookups on typos</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>banner motd</code> <em>#text#</em></td><td>Login banner</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>line console 0</code> / <code>line vty 0 15</code></td><td>Enter line configuration</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>password</code> <em>pw</em>, <code>login</code></td><td>Line password and require it</td><td><span class="tag tag--line">Line</span></td></tr>
+                    <tr><td><code>transport input ssh</code>, <code>login local</code></td><td>SSH only, with local users</td><td><span class="tag tag--line">Line</span></td></tr>
+                    <tr><td><code>interface</code> <em>name</em></td><td>Enter interface configuration</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>description</code> <em>text</em></td><td>Label an interface</td><td><span class="tag tag--iface">Interface</span></td></tr>
+                    <tr><td><code>ip address</code> <em>ip mask</em></td><td>Set an address</td><td><span class="tag tag--iface">Interface</span></td></tr>
+                    <tr><td><code>no shutdown</code> / <code>shutdown</code></td><td>Turn an interface on / off</td><td><span class="tag tag--iface">Interface</span></td></tr>
+                    <tr><td><code>switchport mode access</code></td><td>Make a port an access port</td><td><span class="tag tag--iface">Interface</span></td></tr>
+                    <tr><td><code>switchport access vlan</code> <em>id</em></td><td>Put the port in a VLAN</td><td><span class="tag tag--iface">Interface</span></td></tr>
+                    <tr><td><code>switchport mode trunk</code></td><td>Make a port a trunk</td><td><span class="tag tag--iface">Interface</span></td></tr>
+                    <tr><td><code>encapsulation dot1Q</code> <em>id</em></td><td>Tie a subinterface to a VLAN</td><td><span class="tag tag--iface">Subinterface</span></td></tr>
+                    <tr><td><code>ip default-gateway</code> <em>ip</em></td><td>Switch's gateway</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>ip route</code> <em>net mask next-hop</em></td><td>Static route</td><td><span class="tag tag--global">Global</span></td></tr>
+                    <tr><td><code>show ip interface brief</code></td><td>Interface status and addresses</td><td><span class="tag tag--priv">Privileged</span></td></tr>
+                    <tr><td><code>show ip route</code></td><td>Routing table</td><td><span class="tag tag--priv">Privileged</span></td></tr>
+                    <tr><td><code>show vlan brief</code></td><td>VLANs and ports</td><td><span class="tag tag--priv">Privileged</span></td></tr>
+                    <tr><td><code>show running-config</code></td><td>Current configuration</td><td><span class="tag tag--priv">Privileged</span></td></tr>
+                    <tr><td><code>show mac address-table</code></td><td>Learned MAC addresses</td><td><span class="tag tag--priv">Privileged</span></td></tr>
+                    <tr><td><code>copy running-config startup-config</code></td><td>Save the configuration</td><td><span class="tag tag--priv">Privileged</span></td></tr>
+                    <tr><td><code>reload</code></td><td>Restart the device</td><td><span class="tag tag--priv">Privileged</span></td></tr>
+                </tbody>
+            </table>
         </div>
     </section>
 
@@ -239,33 +826,88 @@
         </details>
 
         <details class="check">
-            <summary>How do you get from User EXEC mode to Global configuration mode?</summary>
-            <div class="answer"><p>Type <code>enable</code>, then <code>configure terminal</code>.</p></div>
-        </details>
-
-        <details class="check">
-            <summary>What is the difference between <code>enable password</code> and <code>enable secret</code>?</summary>
-            <div class="answer"><p><code>enable secret</code> is stored as a hash and is used if both are set. <code>enable password</code> is stored as plain text.</p></div>
-        </details>
-
-        <details class="check">
-            <summary>You set a console password but the switch never asks for it. What did you forget?</summary>
-            <div class="answer"><p>The <code>login</code> command on the line.</p></div>
-        </details>
-
-        <details class="check">
             <summary>What is the difference between <code>exit</code> and <code>end</code>?</summary>
             <div class="answer"><p><code>exit</code> goes back one level. <code>end</code> goes straight to Privileged EXEC mode.</p></div>
         </details>
 
         <details class="check">
-            <summary>Which commands give VLAN 1 an address and turn it on?</summary>
-            <div class="answer"><p><code>interface vlan 1</code>, then <code>ip address 192.168.1.1 255.255.255.0</code>, then <code>no shutdown</code>.</p></div>
+            <summary>What is the difference between <code>enable password</code> and <code>enable secret</code>?</summary>
+            <div class="answer"><p><code>enable secret</code> is stored as a hash and wins if both are set. <code>enable password</code> is plain text.</p></div>
+        </details>
+
+        <details class="check">
+            <summary>You set a console password, but the switch never asks for it. What did you forget?</summary>
+            <div class="answer"><p>The <code>login</code> command on the line.</p></div>
+        </details>
+
+        <details class="check">
+            <summary>How do you give a switch an IP address, and what else lets it reach other networks?</summary>
+            <div class="answer"><p>Put an address on <code>interface vlan 1</code> (or the management VLAN) and run <code>no shutdown</code>. Then set <code>ip default-gateway</code>.</p></div>
+        </details>
+
+        <details class="check">
+            <summary>Which commands remove the IP address from VLAN 1?</summary>
+            <div class="answer"><p><code>interface vlan 1</code>, then <code>no ip address</code>.</p></div>
+        </details>
+
+        <details class="check">
+            <summary>An interface shows "administratively down / down". What do you type?</summary>
+            <div class="answer"><p><code>no shutdown</code> in interface configuration mode.</p></div>
+        </details>
+
+        <details class="check">
+            <summary>An interface shows "up / down". What kind of problem is that?</summary>
+            <div class="answer"><p>A Layer 2 problem, such as mismatched encapsulation or a missing clock rate.</p></div>
+        </details>
+
+        <details class="check">
+            <summary>Which commands put a switch port into VLAN 10?</summary>
+            <div class="answer"><p><code>switchport mode access</code> and <code>switchport access vlan 10</code>.</p></div>
+        </details>
+
+        <details class="check">
+            <summary>In router-on-a-stick, which command ties a subinterface to a VLAN, and where must the switch port be a trunk?</summary>
+            <div class="answer"><p><code>encapsulation dot1Q</code> plus the VLAN ID. The switch port connected to the router must be a trunk.</p></div>
+        </details>
+
+        <details class="check">
+            <summary>A port went err-disabled after port security caught a violation. How do you bring it back?</summary>
+            <div class="answer"><p><code>shutdown</code>, then <code>no shutdown</code> on that interface.</p></div>
+        </details>
+
+        <details class="check">
+            <summary>Write a default route that sends all traffic to 10.0.0.2.</summary>
+            <div class="answer"><p><code>ip route 0.0.0.0 0.0.0.0 10.0.0.2</code></p></div>
+        </details>
+
+        <details class="check">
+            <summary>What wildcard mask matches 192.168.10.0/24 in an OSPF network command?</summary>
+            <div class="answer"><p><code>0.0.0.255</code></p></div>
+        </details>
+
+        <details class="check">
+            <summary>What three things are needed before you can generate SSH keys?</summary>
+            <div class="answer"><p>A hostname that is not the default, a domain name, and then <code>crypto key generate rsa</code>.</p></div>
+        </details>
+
+        <details class="check">
+            <summary>Which keyword turns NAT into PAT?</summary>
+            <div class="answer"><p><code>overload</code></p></div>
+        </details>
+
+        <details class="check">
+            <summary>What does <code>ping</code> showing <code>.!!!!</code> usually mean?</summary>
+            <div class="answer"><p>The first packet timed out while an ARP request was resolving the destination's MAC address. After that, replies came back.</p></div>
         </details>
 
         <details class="check">
             <summary>How do you keep your configuration after a restart?</summary>
             <div class="answer"><p><code>copy running-config startup-config</code></p></div>
+        </details>
+
+        <details class="check">
+            <summary>What extra step do you need to fully reset a switch?</summary>
+            <div class="answer"><p>Besides <code>erase startup-config</code>, run <code>delete flash:vlan.dat</code>, then <code>reload</code>.</p></div>
         </details>
     </section>
 
